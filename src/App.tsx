@@ -70,10 +70,10 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') clearSelection()
-      // ⌘J opens (or closes) voice and chat.
+      // ⌘J opens (or closes) the Claude chat.
       if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'j') {
         e.preventDefault()
-        useStore.getState().setAssistantOpen(!useStore.getState().assistantOpen)
+        useStore.getState().setClaudeOpen(!useStore.getState().claudeOpen)
         return
       }
       // ⌘K opens search, unless text is selected in an editor: then the format toolbar (or a page's

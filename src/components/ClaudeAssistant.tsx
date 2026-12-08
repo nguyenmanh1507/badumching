@@ -182,9 +182,12 @@ export function ClaudeAssistant() {
     if (geminiOpen) return settingsOpen ? <ClaudeSettings onClose={() => setSettingsOpen(false)} /> : null
     return (
       <>
-        <button className="assistant-launcher claude-launcher" title="Chat with Claude" onClick={() => setOpen(true)}>
+        <button className="assistant-launcher claude-launcher" title="Chat with Claude (⌘J)" onClick={() => setOpen(true)}>
           <Orb size={26} still />
           <span>Ask Claude…</span>
+          <kbd className="key" aria-hidden="true">
+            ⌘J
+          </kbd>
         </button>
         {settingsOpen && <ClaudeSettings onClose={() => setSettingsOpen(false)} />}
       </>
