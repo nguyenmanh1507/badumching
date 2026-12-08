@@ -1,0 +1,8 @@
+allowBuilds:
+  esbuild: true
+permissions:
+  '@supabase/server':
+    skills: true
+skills:
+  dirs:
+    - .claude/skills
