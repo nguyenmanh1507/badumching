@@ -8,6 +8,7 @@ import { useTodoDrop } from './TodoSection'
 import { CalendarSettings } from './CalendarSettings'
 import { AccountSettings, SignInForm, buildLabel } from './AccountSettings'
 import { AssistantSettings } from './AssistantSettings'
+import { WeatherSettings } from './WeatherSettings'
 import { useSync, type SyncStatus } from '../sync'
 import { applyDefaultPageCover } from '../unsplash'
 import { DEFAULT_DAY_HOURS } from '../capacity'
@@ -926,6 +927,7 @@ export function Sidebar() {
               </button>
             </div>
           </div>
+          <WeatherSettings />
           <div className="settings-group">
             <div className="panel-title">Connections</div>
         <button className="nav-item quiet cal-link" onClick={() => setCalOpen(true)}>

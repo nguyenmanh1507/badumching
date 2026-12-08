@@ -3,6 +3,9 @@ import type { Block } from '../types'
 import { findBlock, useStore, type BlockRef, type Loc } from '../store'
 import { AddBlock, AddLine, BlockItem, DocContext, DRAG_TYPE, dragGrab } from './BlockItem'
 import { dayLoad, formatLoad, formatMinutes, totalMinutes } from '../capacity'
+import type { CardWeather } from '../weather'
+import { WeatherScene } from './WeatherScene'
+import { WeatherIcon } from './WeatherIcon'
 
 /**
  * Where in a container a drop would land: the slot (and the block whose children it is in, when
@@ -188,6 +191,12 @@ interface Props {
    * in minutes and draws the bar against it; null shows the total alone (the weekend).
    */
   capacity?: number | null
+  /** The day's weather: a scene under the card and a short reading beside the date. */
+  weather?: CardWeather
+  /** Let the weather move (today's card); other cards hold one still frame. */
+  animateWeather?: boolean
+  /** Varies the scene's layout from card to card. */
+  weatherSeed?: number
 }
 
 /**
@@ -203,7 +212,16 @@ function ruleBefore(blocks: Block[]): number {
   return first > 0 ? first : -1
 }
 
-export function TodoSection({ title, meta, date, hint, blocks, loc, className, capacity, doc = false }: Props) {
+function DayDate({ date }: { date: { month: string; day: string } }) {
+  return (
+    <span className="day-date">
+      <span className="day-month">{date.month}</span>
+      <span className="day-num">{date.day}</span>
+    </span>
+  )
+}
+
+export function TodoSection({ title, meta, date, hint, blocks, loc, className, capacity, weather, animateWeather = false, weatherSeed = 0, doc = false }: Props) {
   const { over, slot, dropProps } = useTodoDrop(loc, true)
   const rule = ruleBefore(blocks)
 
@@ -219,7 +237,7 @@ export function TodoSection({ title, meta, date, hint, blocks, loc, className, c
 
   return (
     <section
-      className={'day-card' + (className ? ` ${className}` : '') + (over ? ' drag-over' : '')}
+      className={'day-card' + (className ? ` ${className}` : '') + (weather ? ' has-weather' : '') + (over ? ' drag-over' : '')}
       onClick={(e) => {
         // Click anywhere empty in the card → start adding an item. A drag that selected text is not
         // that click, and neither is one that started on one line and ended on another.
@@ -231,6 +249,7 @@ export function TodoSection({ title, meta, date, hint, blocks, loc, className, c
       }}
       {...dropProps}
     >
+      {weather && <WeatherScene kind={weather.kind} night={weather.night} animate={animateWeather} seed={weatherSeed} />}
       {(title !== undefined || meta || date) && (
         <header className="day-head">
           <div className="day-title">
@@ -242,11 +261,19 @@ export function TodoSection({ title, meta, date, hint, blocks, loc, className, c
               </span>
             )}
           </div>
-          {date && (
-            <span className="day-date">
-              <span className="day-month">{date.month}</span>
-              <span className="day-num">{date.day}</span>
+          {weather ? (
+            // The weather and the date share one frosted badge, so both read clearly over the scene.
+            <span className="day-corner" title={weather.title}>
+              <span className="day-weather" aria-hidden="true">
+                <WeatherIcon kind={weather.kind} night={weather.night} />
+                <span className="day-weather-full">{weather.detail}</span>
+                <span className="day-weather-short">{weather.short}</span>
+              </span>
+              <span className="day-weather-sr">{weather.title}</span>
+              {date && <DayDate date={date} />}
             </span>
+          ) : (
+            date && <DayDate date={date} />
           )}
         </header>
       )}

@@ -239,6 +239,18 @@ export interface Settings {
   doneToTop?: boolean
   /** True → imported meetings show their title only; absent → the time is shown ahead of it. The time stays in the item. */
   hideMeetingTimes?: boolean
+  /** Where the day cards' weather comes from (src/weather.ts); absent → no weather. */
+  weather?: WeatherSetting
+}
+
+/** Settings › Weather: a place, and the unit temperatures show in. */
+export interface WeatherSetting {
+  /** What the place is called in Settings: a city, or "Current location". */
+  name: string
+  lat: number
+  lon: number
+  /** Absent → °F in the US and a few others, °C elsewhere (by the browser's language). */
+  unit?: 'c' | 'f'
 }
 
 export interface Folder {

@@ -950,6 +950,133 @@ dialog.palette-overlay::backdrop {
 
 .day-card.today .day-num { color: var(--accent); }
 
+/* ————— weather under the day cards (src/weather.ts, src/weatherScene.ts) —————
+   The scene is a canvas behind everything in the card: `isolation` makes the card its own stack,
+   so z-index -1 lands above the card's background (and the today border) but below the text.
+   The canvas fades itself out toward the to-dos; the header gets a soft halo in the card's own
+   colour, so the day name and date stay easy to read over the brightest corner. */
+.day-card.has-weather { isolation: isolate; }
+
+.weather-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* The card's corner, less its border. */
+  border-radius: 13px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.day-card.today .weather-scene { border-radius: 12px; }
+
+.weather-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.day-card.has-weather .day-head {
+  /* For the container query below: narrow cards show only the high. */
+  container-type: inline-size;
+}
+
+.day-card.has-weather .day-name { text-shadow: 0 0 2px var(--surface), 0 0 10px var(--surface); }
+
+/* The weather and the date on one frosted badge in the card's brightest corner. */
+.day-corner {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-shrink: 0;
+  margin: -4px -8px -4px 0;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.day-weather {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.day-weather svg { flex-shrink: 0; }
+.day-weather-short { display: none; }
+
+@container (max-width: 200px) {
+  .day-weather-full { display: none; }
+  .day-weather-short { display: inline; }
+  .day-corner { gap: 6px; }
+}
+
+/* Too narrow for a reading beside the day's name: the scene stays, and the date's tooltip and
+   screen-reader text still give the weather. The badge keeps just enough room to frost the date. */
+@container (max-width: 165px) {
+  .day-weather { display: none; }
+  .day-corner { padding: 2px 5px; margin: -2px -5px -2px 0; }
+}
+
+/* Settings › Weather */
+.weather-pick { display: flex; flex-direction: column; gap: 6px; }
+.weather-pick-actions { display: flex; gap: 6px; }
+
+.weather-results {
+  list-style: none;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.weather-results button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.weather-results button:hover,
+.weather-results button:focus-visible { background: var(--hover); }
+
+.weather-result-name { font-size: 13px; color: var(--text); }
+.weather-result-where { font-size: 11.5px; color: var(--faint); }
+
+.weather-place { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
+
+/* The place gets its own line; Change and Turn off sit under it. */
+.weather-place-name {
+  flex: 1 0 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.weather-credit { margin: 0; font-size: 11px; }
+.weather-credit a { color: inherit; text-decoration: underline; }
+
+/* Read aloud in place of the icon and numbers. */
+.day-weather-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .day-hint {
   margin: 2px 0 6px;
   font-family: var(--body-serif);
@@ -6471,6 +6598,10 @@ kbd.key {
   transform: translateY(-2px);
 }
 [data-look='modern'] .day-card.today:hover { box-shadow: var(--card-lift-hover); }
+[data-look='modern'] .day-card .weather-scene { border-radius: 10px; }
+[data-look='modern'] .day-card.has-weather .day-name { text-shadow: 0 0 2px var(--quiet), 0 0 10px var(--quiet); }
+[data-look='modern'] .day-card.today.has-weather .day-name { text-shadow: 0 0 2px var(--surface), 0 0 10px var(--surface); }
+[data-look='modern'] .day-corner { align-items: center; padding: 3px 4px 3px 8px; margin: -3px -4px -3px 0; }
 [data-look='modern'] .day-card.drag-over { box-shadow: 0 0 0 1.5px var(--accent); }
 [data-look='modern'] .day-head {
   align-items: baseline;

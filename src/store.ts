@@ -536,6 +536,10 @@ interface Store {
   setDoneToTop(on: boolean): void
   /** Settings › Meeting times: whether imported meetings show their time ahead of the title. */
   setHideMeetingTimes(hide: boolean): void
+  /** Settings › Weather: the place the day cards' weather is for; undefined turns weather off. */
+  setWeatherPlace(place?: { name: string; lat: number; lon: number }): void
+  /** Settings › Weather: °C or °F. Kept with the place, so turning weather off forgets it too. */
+  setWeatherUnit(unit: 'c' | 'f'): void
   /** The week's intention, the line under the title; blank clears it. */
   setIntention(text: string): void
   setCover(cover?: string, coverCredit?: CoverCredit): void
@@ -1555,6 +1559,17 @@ export const useStore = create<Store>((set, get) => {
     setDoneToTop: (on) => update((d) => ({ ...d, settings: { ...d.settings, doneToTop: on || undefined } })),
     setHideMeetingTimes: (hide) =>
       update((d) => ({ ...d, settings: { ...d.settings, hideMeetingTimes: hide || undefined } })),
+    setWeatherPlace: (place) =>
+      update((d) => ({
+        ...d,
+        settings: {
+          ...d.settings,
+          // A new place keeps the unit already chosen.
+          weather: place ? { name: place.name, lat: place.lat, lon: place.lon, ...(d.settings.weather?.unit ? { unit: d.settings.weather.unit } : {}) } : undefined,
+        },
+      })),
+    setWeatherUnit: (unit) =>
+      update((d) => (d.settings.weather ? { ...d, settings: { ...d.settings, weather: { ...d.settings.weather, unit } } } : d)),
     setIntention: (text) =>
       update((d) => ({ ...d, week: { ...d.week, intention: text.trim() || undefined } }), 'intention'),
 
