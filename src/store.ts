@@ -582,6 +582,9 @@ interface Store {
   /** The voice & chat side panel (session-only). */
   assistantOpen: boolean
   setAssistantOpen(open: boolean): void
+  /** The Claude chat side panel (session-only); opening it closes voice & chat, and the other way round. */
+  claudeOpen: boolean
+  setClaudeOpen(open: boolean): void
   /** The Monday review sheet, floating over whatever is open (session-only). */
   reviewOpen: boolean
   setReviewOpen(open: boolean): void
@@ -722,7 +725,10 @@ export const useStore = create<Store>((set, get) => {
     setPalette: (palette) => set({ palette }),
 
     assistantOpen: false,
-    setAssistantOpen: (assistantOpen) => set({ assistantOpen }),
+    setAssistantOpen: (assistantOpen) => set(assistantOpen ? { assistantOpen, claudeOpen: false } : { assistantOpen }),
+
+    claudeOpen: false,
+    setClaudeOpen: (claudeOpen) => set(claudeOpen ? { claudeOpen, assistantOpen: false } : { claudeOpen }),
 
     reviewOpen: false,
     setReviewOpen: (reviewOpen) => set({ reviewOpen }),

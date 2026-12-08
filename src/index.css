@@ -5860,6 +5860,11 @@ kbd.key {
   outline-offset: 2px;
 }
 
+/* Claude's launcher sits just above the voice one. While Claude's panel is open, the voice
+   launcher stays out of its way. */
+.claude-launcher { bottom: 24px; }
+.app.claude-open .assistant-launcher { display: none; }
+
 /* While the panel is open the sidebar and the gutters give up a little room to the week. */
 .app.assistant-open .sidebar { width: 224px; }
 .app.assistant-open .content { padding: 18px 26px 28px; }

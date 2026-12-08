@@ -15,7 +15,8 @@ import { Toast } from './components/Toast'
 import { HandoffSheet } from './components/Handoff'
 import { signInLinkError } from './supabase'
 import { GuideView } from './components/GuideView'
-import { Assistant } from './components/Assistant'
+// import { Assistant } from './components/Assistant'
+import { ClaudeAssistant } from './components/ClaudeAssistant'
 import { importWeekMeetings } from './calendar'
 import { hasHeavyImages, slimEmbedded } from './covers'
 import { pendingReview } from './week'
@@ -49,6 +50,7 @@ function isTypingTarget(el: Element | null): boolean {
 export default function App() {
   const view = useStore((s) => s.view)
   const assistantOpen = useStore((s) => s.assistantOpen)
+  const claudeOpen = useStore((s) => s.claudeOpen)
   const settings = useStore((s) => s.data.settings)
   const clearSelection = useStore((s) => s.clearSelection)
   const undo = useStore((s) => s.undo)
@@ -187,7 +189,7 @@ export default function App() {
   }, [settings])
 
   return (
-    <div className={'app' + (assistantOpen ? ' assistant-open' : '')}>
+    <div className={'app' + (assistantOpen || claudeOpen ? ' assistant-open' : '') + (claudeOpen ? ' claude-open' : '')}>
       <Sidebar />
       <main className="content">
         {view.name === 'week' && <WeekView />}
@@ -204,7 +206,8 @@ export default function App() {
       <WeekCelebration />
       <CommandPalette />
       <WebMcpTools />
-      <Assistant />
+      {/* <Assistant /> */}
+      <ClaudeAssistant />
     </div>
   )
 }
