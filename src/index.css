@@ -824,20 +824,41 @@ dialog.palette-overlay::backdrop {
   background: color-mix(in srgb, var(--panel) 50%, var(--surface));
 }
 
-/* Today: no border or ring; stacked accent shadows alone lift the card. */
+/* Registered so the rainbow's angle can animate (an unregistered custom property only jumps). */
+@property --rainbow-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Today: a slowly turning rainbow border, drawn as a conic gradient behind the padding box,
+   lifted by the stacked shadows. */
 .day-card.today {
-  border-color: transparent;
+  border: 2px solid transparent;
   background:
     radial-gradient(
       150% 100% at 0% 0%,
       color-mix(in srgb, var(--text) 7%, transparent),
       transparent 72%
-    ),
-    var(--surface);
+    ) padding-box,
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    conic-gradient(
+      from var(--rainbow-angle),
+      #ff5f6d, #ffb347, #ffe66d, #5fd38d, #4fc3f7, #7c6cff, #e86bd8, #ff5f6d
+    ) border-box;
   box-shadow: var(--card-lift);
+  animation: rainbow-turn 8s linear infinite;
 }
 
 .day-card.today:hover { box-shadow: var(--card-lift-hover); }
+
+@keyframes rainbow-turn {
+  to { --rainbow-angle: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-card.today { animation: none; }
+}
 
 .day-card.drag-over { border-color: var(--accent); }
 
