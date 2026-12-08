@@ -4,6 +4,7 @@ import { findBlock, useStore, type BlockRef, type Loc } from '../store'
 import { AddBlock, AddLine, BlockItem, DocContext, DRAG_TYPE, dragGrab } from './BlockItem'
 import { dayLoad, formatLoad, formatMinutes, totalMinutes } from '../capacity'
 import type { CardWeather } from '../weather'
+import type { Holiday } from '../holidays'
 import { WeatherScene } from './WeatherScene'
 import { WeatherIcon } from './WeatherIcon'
 
@@ -197,6 +198,10 @@ interface Props {
   animateWeather?: boolean
   /** Varies the scene's layout from card to card. */
   weatherSeed?: number
+  /** The lunar date under the day numeral ("15/10"), with its full reading for the tooltip. */
+  lunar?: { label: string; title: string }
+  /** Holidays on this day (or weekend), named beside the title. */
+  holidays?: Holiday[]
 }
 
 /**
@@ -212,16 +217,26 @@ function ruleBefore(blocks: Block[]): number {
   return first > 0 ? first : -1
 }
 
-function DayDate({ date }: { date: { month: string; day: string } }) {
-  return (
+function DayDate({ date, lunar }: { date: { month: string; day: string }; lunar?: Props['lunar'] }) {
+  const solar = (
     <span className="day-date">
       <span className="day-month">{date.month}</span>
       <span className="day-num">{date.day}</span>
     </span>
   )
+  if (!lunar) return solar
+  return (
+    <span className="day-date-stack">
+      {solar}
+      <span className="day-lunar" title={lunar.title}>
+        <span className="day-lunar-mark" aria-hidden="true">ÂL</span>
+        {lunar.label}
+      </span>
+    </span>
+  )
 }
 
-export function TodoSection({ title, meta, date, hint, blocks, loc, className, capacity, weather, animateWeather = false, weatherSeed = 0, doc = false }: Props) {
+export function TodoSection({ title, meta, date, hint, blocks, loc, className, capacity, weather, animateWeather = false, weatherSeed = 0, lunar, holidays, doc = false }: Props) {
   const { over, slot, dropProps } = useTodoDrop(loc, true)
   const rule = ruleBefore(blocks)
 
@@ -255,6 +270,11 @@ export function TodoSection({ title, meta, date, hint, blocks, loc, className, c
           <div className="day-title">
             <span className="day-name">{title}</span>
             {meta && <span className="day-meta">{meta}</span>}
+            {holidays?.map((h) => (
+              <span key={h.name} className="day-meta day-holiday" data-kind={h.kind} data-calendar={h.calendar}>
+                {h.name}
+              </span>
+            ))}
             {loadLabel && (
               <span className="day-meta day-load-label" title={loadTitle}>
                 {loadLabel}
@@ -270,10 +290,10 @@ export function TodoSection({ title, meta, date, hint, blocks, loc, className, c
                 <span className="day-weather-short">{weather.short}</span>
               </span>
               <span className="day-weather-sr">{weather.title}</span>
-              {date && <DayDate date={date} />}
+              {date && <DayDate date={date} lunar={lunar} />}
             </span>
           ) : (
-            date && <DayDate date={date} />
+            date && <DayDate date={date} lunar={lunar} />
           )}
         </header>
       )}

@@ -241,6 +241,8 @@ export interface Settings {
   hideMeetingTimes?: boolean
   /** Where the day cards' weather comes from (src/weather.ts); absent → no weather. */
   weather?: WeatherSetting
+  /** True → day cards show the lunar date and Vietnamese holidays (src/lunar.ts, src/holidays.ts); absent → off. */
+  lunar?: boolean
 }
 
 /** Settings › Weather: a place, and the unit temperatures show in. */

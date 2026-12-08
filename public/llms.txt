@@ -44,7 +44,7 @@ In browsers with WebMCP, the page registers these tools on document.modelContext
   tasks as {text, estimate, after} or a starter set; describes it all until confirmed; one undo_last takes it back)
 - Weekly review: get_review (how a past week went and what is waiting in Notes, with ids),
   finish_review (marks last week reviewed; anything left in Notes stays there)
-- Settings: get_settings (everything in Settings, read-only), set_appearance (theme, accent, look, meeting times),
+- Settings: get_settings (everything in Settings, read-only), set_appearance (theme, accent, look, meeting times, lunar calendar),
   set_preferences (goal labels, weekday hours, where checked-off to-dos go), open_settings (the drawer, or its
   calendar / sync / voice panels; sign-in stays with the user); open_view also takes "guide"
 - Routines: get_routines, add_routine (every weekday, with an estimate and goal), edit_routine, remove_routine;

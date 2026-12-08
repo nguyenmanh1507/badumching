@@ -609,6 +609,7 @@ export function Sidebar() {
   const setDayHours = useStore((s) => s.setDayHours)
   const setDoneToTop = useStore((s) => s.setDoneToTop)
   const setHideMeetingTimes = useStore((s) => s.setHideMeetingTimes)
+  const setLunar = useStore((s) => s.setLunar)
   const panelRequest = useStore((s) => s.panelRequest)
   const requestPanel = useStore((s) => s.requestPanel)
   const setPalette = useStore((s) => s.setPalette)
@@ -924,6 +925,17 @@ export function Sidebar() {
               </button>
               <button className={settings.hideMeetingTimes ? 'active' : ''} onClick={() => setHideMeetingTimes(true)}>
                 Hidden
+              </button>
+            </div>
+          </div>
+          <div className="settings-group">
+            <div className="panel-title">Lunar calendar</div>
+            <div className="theme-seg" role="group" aria-label="Whether day cards show the lunar date and Vietnamese holidays">
+              <button className={settings.lunar ? '' : 'active'} onClick={() => setLunar(false)}>
+                Off
+              </button>
+              <button className={settings.lunar ? 'active' : ''} onClick={() => setLunar(true)}>
+                Shown
               </button>
             </div>
           </div>

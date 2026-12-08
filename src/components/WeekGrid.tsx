@@ -4,6 +4,8 @@ import { dayDate, toISODate } from '../week'
 import { useStore } from '../store'
 import { DEFAULT_DAY_HOURS } from '../capacity'
 import { dayCard, defaultUnit, devWeather, isNight, useForecast, weekendCard, type CardWeather, type DayWeather } from '../weather'
+import { lunarLabel, lunarSpan, lunarTitle } from '../lunar'
+import { holidayBorder, holidaysOn, type Holiday } from '../holidays'
 import { TodoSection } from './TodoSection'
 
 const month = (d: Date) => d.toLocaleDateString(undefined, { month: 'short' })
@@ -40,15 +42,25 @@ export function WeekGrid({ week, live }: { week: Week; live: boolean }) {
       ? weekendCard(dayAt(sat), dayAt(sun), unit, weekendIsToday && nightAt(toISODate(sat) === todayISO ? sat : sun, true))
       : undefined
 
+  // ————— lunar dates and Vietnamese holidays, once switched on in Settings —————
+  const lunarOn = useStore((s) => s.data.settings.lunar) ?? false
+  /** The class for a holiday's turning border; today keeps its rainbow, so it gets none. */
+  const holidayClass = (holidays: Holiday[], isToday: boolean): string => {
+    const border = isToday ? null : holidayBorder(holidays)
+    return border ? ` holiday-${border}` : ''
+  }
+  const weekendHolidays = lunarOn ? [...holidaysOn(sat), ...holidaysOn(sun)] : []
+
   return (
     <div className="week-grid">
       {WEEKDAYS.map(({ key, label, offset }) => {
         const date = dayDate(week.start, offset)
         const isToday = live && toISODate(date) === todayISO
+        const holidays = lunarOn ? holidaysOn(date) : []
         return (
           <TodoSection
             key={key}
-            className={'weekday' + (isToday ? ' today' : '')}
+            className={'weekday' + (isToday ? ' today' : '') + holidayClass(holidays, isToday)}
             title={label}
             date={{ month: month(date), day: String(date.getDate()) }}
             blocks={week.days[key]}
@@ -57,11 +69,13 @@ export function WeekGrid({ week, live }: { week: Week; live: boolean }) {
             weather={weekdayWeather(date, isToday)}
             animateWeather={isToday}
             weatherSeed={offset}
+            lunar={lunarOn ? { label: lunarLabel(date), title: lunarTitle(date) } : undefined}
+            holidays={holidays}
           />
         )
       })}
       <TodoSection
-        className={'weekend' + (weekendIsToday ? ' today' : '')}
+        className={'weekend' + (weekendIsToday ? ' today' : '') + holidayClass(weekendHolidays, weekendIsToday)}
         title="Weekend"
         date={{ month: weekendMonth, day: `${sat.getDate()}–${sun.getDate()}` }}
         blocks={week.days.weekend}
@@ -70,6 +84,8 @@ export function WeekGrid({ week, live }: { week: Week; live: boolean }) {
         weather={weekendWeather}
         animateWeather={weekendIsToday}
         weatherSeed={5}
+        lunar={lunarOn ? { label: lunarSpan(sat, sun), title: `${lunarTitle(sat)} – ${lunarTitle(sun)}` } : undefined}
+        holidays={weekendHolidays}
       />
       <TodoSection
         className="notes"

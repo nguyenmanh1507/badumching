@@ -856,8 +856,29 @@ dialog.palette-overlay::backdrop {
   to { --rainbow-angle: 360deg; }
 }
 
+/* Holidays (Settings › Lunar calendar, src/holidays.ts): the same turning border as today, in blue
+   for a solar-calendar holiday and gold for a lunar one. Today keeps its rainbow (WeekGrid gives a
+   today card no holiday class). --holiday-ring is the band of colour; --holiday-fill the card. */
+.day-card.holiday-solar {
+  --holiday-ring: #0b3d91, #1e6fd9, #4fc3f7, #a5e4ff, #4fc3f7, #1e6fd9, #0b3d91;
+}
+.day-card.holiday-lunar {
+  --holiday-ring: #8a5a00, #c9930a, #f5c542, #fff1b8, #f5c542, #c9930a, #8a5a00;
+}
+.day-card.holiday-solar,
+.day-card.holiday-lunar {
+  --holiday-fill: var(--surface);
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--holiday-fill), var(--holiday-fill)) padding-box,
+    conic-gradient(from var(--rainbow-angle), var(--holiday-ring)) border-box;
+  animation: rainbow-turn 8s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .day-card.today { animation: none; }
+  .day-card.today,
+  .day-card.holiday-solar,
+  .day-card.holiday-lunar { animation: none; }
 }
 
 .day-card.drag-over { border-color: var(--accent); }
@@ -949,6 +970,47 @@ dialog.palette-overlay::backdrop {
 }
 
 .day-card.today .day-num { color: var(--accent); }
+
+/* The lunar date (Settings › Lunar calendar), small and quiet under the day numeral. */
+.day-date-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.day-lunar {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-size: 10.5px;
+  line-height: 1;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.day-lunar-mark {
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+
+/* A holiday's name beside the day's: public holidays in the card's border colour, the rest quiet. */
+.day-holiday {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.day-holiday[data-kind='official'][data-calendar='solar'] { color: #1e6fd9; font-weight: 500; }
+.day-holiday[data-kind='official'][data-calendar='lunar'] { color: #b07d00; font-weight: 500; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .day-holiday[data-kind='official'][data-calendar='solar'] { color: #6fb6ff; }
+  :root:not([data-theme='light']) .day-holiday[data-kind='official'][data-calendar='lunar'] { color: #f5c542; }
+}
+[data-theme='dark'] .day-holiday[data-kind='official'][data-calendar='solar'] { color: #6fb6ff; }
+[data-theme='dark'] .day-holiday[data-kind='official'][data-calendar='lunar'] { color: #f5c542; }
 
 /* ————— weather under the day cards (src/weather.ts, src/weatherScene.ts) —————
    The scene is a canvas behind everything in the card: `isolation` makes the card its own stack,
@@ -6598,6 +6660,16 @@ kbd.key {
   transform: translateY(-2px);
 }
 [data-look='modern'] .day-card.today:hover { box-shadow: var(--card-lift-hover); }
+/* Modern drops card borders, but a holiday keeps its turning ring, around the card's quiet fill. */
+[data-look='modern'] .day-card.holiday-solar,
+[data-look='modern'] .day-card.holiday-lunar {
+  --holiday-fill: var(--quiet);
+  border: 2px solid transparent;
+  padding: 12px 14px 10px;
+  background:
+    linear-gradient(var(--holiday-fill), var(--holiday-fill)) padding-box,
+    conic-gradient(from var(--rainbow-angle), var(--holiday-ring)) border-box;
+}
 [data-look='modern'] .day-card .weather-scene { border-radius: 10px; }
 [data-look='modern'] .day-card.has-weather .day-name { text-shadow: 0 0 2px var(--quiet), 0 0 10px var(--quiet); }
 [data-look='modern'] .day-card.today.has-weather .day-name { text-shadow: 0 0 2px var(--surface), 0 0 10px var(--surface); }

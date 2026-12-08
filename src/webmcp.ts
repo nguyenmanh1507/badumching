@@ -1891,7 +1891,7 @@ const RAW_SPECS: ToolSpec[] = [
   {
     name: 'set_appearance',
     description:
-      'Change how the planner looks: light, auto or dark theme; the accent colour (iris, teal, green, amber, rose, graphite, or any hex colour); the look, clean (the paper design) or modern (tonal, dark-first); and whether imported meetings show their times. Set one or several at once.',
+      'Change how the planner looks: light, auto or dark theme; the accent colour (iris, teal, green, amber, rose, graphite, or any hex colour); the look, clean (the paper design) or modern (tonal, dark-first); whether imported meetings show their times; and whether day cards show the Vietnamese lunar date and holidays. Set one or several at once.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1899,9 +1899,10 @@ const RAW_SPECS: ToolSpec[] = [
         accent: { type: 'string', description: 'Accent colour: a preset name (iris, teal, green, amber, rose, graphite) or a hex colour like #5b979f.' },
         look: { type: 'string', enum: ['clean', 'modern'], description: 'The look: clean or modern.' },
         meeting_times: { type: 'string', enum: ['shown', 'hidden'], description: 'Whether imported meetings show their start time ahead of the title.' },
+        lunar_calendar: { type: 'string', enum: ['shown', 'hidden'], description: 'Whether day cards show the Vietnamese lunar date (âm lịch) and holidays, with a blue border on solar holidays and gold on lunar ones.' },
       },
     },
-    execute: ({ theme, accent, look, meeting_times }) => {
+    execute: ({ theme, accent, look, meeting_times, lunar_calendar }) => {
       const store = useStore.getState()
       const changes: string[] = []
       const t = str(theme).trim().toLowerCase()
@@ -1931,7 +1932,13 @@ const RAW_SPECS: ToolSpec[] = [
         store.setHideMeetingTimes(mt === 'hidden')
         changes.push(`meeting times ${mt}`)
       }
-      if (!changes.length) throw new ToolError('Say what to change: theme, accent, look, or meeting_times.')
+      const lc = str(lunar_calendar).trim().toLowerCase()
+      if (lc) {
+        if (lc !== 'shown' && lc !== 'hidden') throw new ToolError('lunar_calendar must be shown or hidden.')
+        store.setLunar(lc === 'shown')
+        changes.push(`lunar calendar ${lc}`)
+      }
+      if (!changes.length) throw new ToolError('Say what to change: theme, accent, look, meeting_times, or lunar_calendar.')
       return `Appearance updated: ${changes.join(', ')}.`
     },
   },
@@ -1953,6 +1960,7 @@ const RAW_SPECS: ToolSpec[] = [
         `Accent: ${accent ? accent.id : s.accent}`,
         `Look: ${s.look ?? 'clean'}`,
         `Meeting times: ${s.hideMeetingTimes ? 'hidden' : 'shown'}`,
+        `Lunar calendar: ${s.lunar ? 'shown' : 'hidden'}`,
         `Goal labels: ${goalMarkerOf(s.goalMarker)}`,
         `Capacity: ${s.dayHours ?? DEFAULT_DAY_HOURS} hours of work in a weekday`,
         `Checked off: ${s.doneToTop ? 'rises to the top' : 'stays put'}`,

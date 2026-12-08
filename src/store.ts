@@ -536,6 +536,8 @@ interface Store {
   setDoneToTop(on: boolean): void
   /** Settings › Meeting times: whether imported meetings show their time ahead of the title. */
   setHideMeetingTimes(hide: boolean): void
+  /** Settings › Lunar calendar: whether day cards show the lunar date and Vietnamese holidays. */
+  setLunar(on: boolean): void
   /** Settings › Weather: the place the day cards' weather is for; undefined turns weather off. */
   setWeatherPlace(place?: { name: string; lat: number; lon: number }): void
   /** Settings › Weather: °C or °F. Kept with the place, so turning weather off forgets it too. */
@@ -1559,6 +1561,7 @@ export const useStore = create<Store>((set, get) => {
     setDoneToTop: (on) => update((d) => ({ ...d, settings: { ...d.settings, doneToTop: on || undefined } })),
     setHideMeetingTimes: (hide) =>
       update((d) => ({ ...d, settings: { ...d.settings, hideMeetingTimes: hide || undefined } })),
+    setLunar: (on) => update((d) => ({ ...d, settings: { ...d.settings, lunar: on || undefined } })),
     setWeatherPlace: (place) =>
       update((d) => ({
         ...d,
