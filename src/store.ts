@@ -19,7 +19,10 @@ import type {
   RoutineDay,
   Theme,
   Week,
+  CoverSlide,
+  StockRange,
 } from './types'
+import type { NewSlide } from './coverSlides'
 import { DAY_KEYS } from './types'
 import { storage } from './storage'
 import { earlyRollover, emptyWeek, orderDays, parseISODate, rolloverIfNeeded, stampRoutines, toISODate, trimRoutine, weekStart } from './week'
@@ -254,6 +257,16 @@ function withBlocks(data: AppData, loc: Loc, blocks: Block[]): AppData {
       return { ...l, items: blocks }
     }),
   }
+}
+
+/** Change the cover slides of a page, or of the week (`listId` null). An empty list is not kept. */
+function withSlides(data: AppData, listId: string | null, fn: (slides: CoverSlide[]) => CoverSlide[]): AppData {
+  const apply = <T extends { coverSlides?: CoverSlide[] }>(owner: T): T => {
+    const next = fn(owner.coverSlides ?? [])
+    return { ...owner, coverSlides: next.length ? next : undefined }
+  }
+  if (listId === null) return { ...data, settings: apply(data.settings) }
+  return { ...data, lists: data.lists.map((l) => (l.id === listId ? apply(l) : l)) }
 }
 
 /** Apply `fn` to a top-level container, or to a block's children at any depth. */
@@ -547,6 +560,10 @@ interface Store {
   setCover(cover?: string, coverCredit?: CoverCredit): void
   setUnsplashKey(unsplashKey?: string): void
   setCoverPos(coverPos: number): void
+  /** Add a slide to a page's cover, or the week's when `listId` is null. Returns the new slide's id. */
+  addCoverSlide(listId: string | null, slide: NewSlide): string
+  removeCoverSlide(listId: string | null, slideId: string): void
+  setStockRange(listId: string | null, slideId: string, range: StockRange): void
   setCoverHidden(coverHidden: boolean): void
   setPageCoverHidden(listId: string, coverHidden: boolean): void
   setCalendarConfig(config?: CalendarConfig): void
@@ -1589,6 +1606,23 @@ export const useStore = create<Store>((set, get) => {
 
     setUnsplashKey: (unsplashKey) =>
       update((d) => ({ ...d, settings: { ...d.settings, unsplashKey } })),
+
+    addCoverSlide: (listId, slide) => {
+      const id = uid()
+      update((d) => withSlides(d, listId, (slides) => [...slides, { ...slide, id } as CoverSlide]))
+      return id
+    },
+
+    removeCoverSlide: (listId, slideId) => {
+      update((d) => withSlides(d, listId, (slides) => slides.filter((s) => s.id !== slideId)))
+      get().notify('Removed slide')
+    },
+
+    setStockRange: (listId, slideId, range) =>
+      update(
+        (d) => withSlides(d, listId, (slides) => slides.map((s) => (s.id === slideId && s.type === 'stock' ? { ...s, range } : s))),
+        `stock-range:${slideId}`,
+      ),
 
     setCoverPos: (coverPos) =>
       update((d) => ({ ...d, settings: { ...d.settings, coverPos } }), 'cover-pos'),

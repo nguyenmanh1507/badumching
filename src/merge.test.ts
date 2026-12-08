@@ -57,6 +57,15 @@ function allIds(d: AppData): string[] {
 const unique = (xs: string[]) => new Set(xs).size === xs.length
 
 describe('mergeDocs', () => {
+  it('keeps cover slides added on either side', () => {
+    const base = doc()
+    const local = doc({ updatedAt: 2000, settings: { ...base.settings, coverSlides: [{ id: 's1', type: 'stock', symbol: 'FPT' }] } })
+    const remote = doc({ updatedAt: 3000, lists: [{ ...base.lists[0], coverSlides: [{ id: 's2', type: 'scene', scene: 'stars' }] }] })
+    const out = mergeDocs(base, local, remote)
+    expect(out.settings.coverSlides?.map((s) => s.id)).toEqual(['s1'])
+    expect(out.lists[0].coverSlides?.map((s) => s.id)).toEqual(['s2'])
+  })
+
   it('keeps edits made on different days on both devices', () => {
     const base = doc({ week: { id: 'w1', start: weekStart(), days: days({ mon: [todo('a', 'Plan')], tue: [todo('b', 'Write')] }) } })
     const local = clone(base)

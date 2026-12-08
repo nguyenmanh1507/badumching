@@ -83,6 +83,8 @@ export function WeekView() {
           onCover={setCover}
           onPos={setCoverPos}
           onHide={() => setCoverHidden(true)}
+          listId={null}
+          slides={settings.coverSlides}
         />
       )}
       <header className={'view-head week-head' + (early ? ' early stacked' : message ? ' stacked' : '')}>

@@ -133,6 +133,20 @@ describe('add_items', () => {
   })
 })
 
+describe('cover slides', () => {
+  it('adds a slide to the week and removes it by symbol', async () => {
+    await call('add_cover_slide', { type: 'stock', value: 'fpt' })
+    expect(data().settings.coverSlides).toMatchObject([{ type: 'stock', symbol: 'FPT' }])
+    await call('remove_cover_slide', { slide: 'FPT' })
+    expect(data().settings.coverSlides).toBeUndefined()
+  })
+
+  it('refuses a link that is not a video', async () => {
+    await expect(call('add_cover_slide', { type: 'video', value: 'javascript:alert(1)' })).rejects.toThrow(/YouTube/)
+    expect(data().settings.coverSlides).toBeUndefined()
+  })
+})
+
 describe('edit_item', () => {
   it('changes nothing when one field is bad', async () => {
     await call('add_items', { items: [{ text: 'Standup', where: 'Monday' }] })

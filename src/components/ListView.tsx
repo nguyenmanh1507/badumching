@@ -65,6 +65,9 @@ export function ListView({ listId }: { listId: string }) {
     >
       {!list.coverHidden && (
         <Cover
+          key={list.id}
+          listId={list.id}
+          slides={list.coverSlides}
           cover={list.cover}
           pos={list.coverPos ?? 50}
           credit={list.coverCredit}

@@ -1,7 +1,8 @@
-import type { Block, BlockType, DayKey, GanttTask, List, Routine, RoutineDay, Theme, Week } from './types'
+import type { Block, BlockType, DayKey, GanttTask, List, Routine, RoutineDay, Theme, Week, CoverSlide } from './types'
 import { DAY_KEYS, GOAL_MARKERS, goalMarkerOf } from './types'
 import { useSync } from './sync'
 import { newBlock, nextHue, useStore, type BlockRef, type Loc } from './store'
+import { makeSlide, slideLabel } from './coverSlides'
 import { ACCENTS } from './components/Sidebar'
 import { canStartNextWeek, carryCount, dayDate, dealAcross, formatWeekRange, formatWeekShort, isWeekend, nextWeekStart, parseISODate, repeatLabel, reviewStats, routineDays, toISODate, weekdaysAhead, weekStart } from './week'
 import {
@@ -340,6 +341,10 @@ function pickItem(item: string, pool: Found[], scope: string, hint = ''): Found 
   const sample = pool.slice(0, 8).map((f) => `"${plain(f.block.text)}"`).join(', ')
   throw new ToolError(`No item matching "${q}" ${scope}. ${pool.length ? `Items there: ${sample}${pool.length > 8 ? ', …' : ''}.` : 'It is empty.'}${hint}`)
 }
+
+/** "1. FPT chart, 2. Video https://…", for listing and for naming one to remove. */
+const describeSlides = (slides: CoverSlide[]) =>
+  slides.map((s, i) => `${i + 1}. ${slideLabel(s)}${s.type === 'video' ? ` ${s.url}` : ''}`).join(', ')
 
 /** A page by name, optionally of one kind; misses list what exists. */
 function pageByName(name: string, kind?: List['kind']): List {
@@ -1889,6 +1894,61 @@ const RAW_SPECS: ToolSpec[] = [
     },
   },
   {
+    name: 'add_cover_slide',
+    description:
+      'Add a slide to the cover of the week, or of a page: a chart of a Vietnamese stock or index (value: the symbol, like VNINDEX or FPT), a 3D scene (value: waves, stars or terrain), or a video (value: a YouTube link or an https .mp4/.webm link). The cover picture stays the first slide.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['stock', 'scene', 'video'], description: 'What kind of slide.' },
+        value: { type: 'string', description: 'The symbol, the scene name, or the video link.' },
+        page: { type: 'string', description: 'A page name; leave out for the week.' },
+      },
+      required: ['type', 'value'],
+    },
+    execute: ({ type, value, page }) => {
+      const t = str(type).trim().toLowerCase()
+      if (t !== 'stock' && t !== 'scene' && t !== 'video') throw new ToolError('type must be stock, scene or video.')
+      const slide = makeSlide(t, str(value))
+      if ('error' in slide) throw new ToolError(slide.error)
+      const list = str(page).trim() ? pageByName(str(page)) : null
+      const store = useStore.getState()
+      store.addCoverSlide(list?.id ?? null, slide)
+      // A hidden cover would hide the slide just asked for.
+      if (list ? list.coverHidden : store.data.settings.coverHidden) {
+        if (list) store.setPageCoverHidden(list.id, false)
+        else store.setCoverHidden(false)
+      }
+      return `Added a ${slideLabel(slide)} slide to the cover of ${list ? `"${list.name}"` : 'the week'}.`
+    },
+  },
+  {
+    name: 'remove_cover_slide',
+    description: 'Remove one slide from the cover of the week, or of a page. The cover picture is not a slide this removes.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        slide: { type: 'string', description: 'Which one: a stock symbol, a scene name, a video link, or its number as get_settings lists it.' },
+        page: { type: 'string', description: 'A page name; leave out for the week.' },
+      },
+      required: ['slide'],
+    },
+    execute: ({ slide, page }) => {
+      const list = str(page).trim() ? pageByName(str(page)) : null
+      const store = useStore.getState()
+      const slides = (list ? list.coverSlides : store.data.settings.coverSlides) ?? []
+      const where = list ? `"${list.name}"` : 'the week'
+      if (!slides.length) throw new ToolError(`The cover of ${where} has no slides.`)
+      const q = str(slide).trim().toLowerCase()
+      const found =
+        slides[Number(q) - 1] ??
+        slides.find((s) => (s.type === 'stock' ? s.symbol : s.type === 'scene' ? s.scene : s.url).toLowerCase() === q)
+      if (!found) throw new ToolError(`No slide "${slide}" on the cover of ${where}. Slides: ${describeSlides(slides)}.`)
+      store.removeCoverSlide(list?.id ?? null, found.id)
+      return `Removed the ${slideLabel(found)} slide from the cover of ${where}.`
+    },
+  },
+  {
     name: 'set_appearance',
     description:
       'Change how the planner looks: light, auto or dark theme; the accent colour (iris, teal, green, amber, rose, graphite, or any hex colour); the look, clean (the paper design) or modern (tonal, dark-first); whether imported meetings show their times; and whether day cards show the Vietnamese lunar date and holidays. Set one or several at once.',
@@ -1966,6 +2026,7 @@ const RAW_SPECS: ToolSpec[] = [
         `Checked off: ${s.doneToTop ? 'rises to the top' : 'stays put'}`,
         `Goals ${goalPages.length > 1 ? 'pages' : 'page'}: ${goalPages.length ? goalPages.join(', ') : 'none (goals are off)'}`,
         `Cover: ${cover}`,
+        `Cover slides: ${s.coverSlides?.length ? describeSlides(s.coverSlides) : 'none'}`,
         `Calendar sync: ${s.calendar ? s.calendar.provider : 'off'}`,
         `Cloud sync: ${{ unconfigured: 'not set up', 'signed-out': 'signed out', syncing: 'on, syncing', synced: 'on', error: 'on, with an error' }[useSync.getState().status]}`,
         `Voice & chat: ${s.geminiKey ? 'on' : 'off'}`,

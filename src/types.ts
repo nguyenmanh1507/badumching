@@ -179,6 +179,8 @@ export interface List {
   coverCredit?: CoverCredit
   /** True → no cover banner on this page (the image, if any, is kept). */
   coverHidden?: boolean
+  /** Charts, 3D scenes and videos the cover slides on to. */
+  coverSlides?: CoverSlide[]
   /** Sidebar folder this page lives in; absent → top level. */
   folderId?: string
   /** True → this page's Goal blocks are goals items can link to. Any number of pages can carry it. */
@@ -192,6 +194,16 @@ export interface CoverCredit {
   name: string
   url: string
 }
+export type StockRange = '1m' | '3m' | '1y'
+export const SCENES = ['waves', 'stars', 'terrain'] as const
+export type SceneName = (typeof SCENES)[number]
+
+/** A slide after the cover picture (src/coverSlides.ts). The picture itself stays in `cover`. */
+export type CoverSlide =
+  | { id: string; type: 'stock'; symbol: string; range?: StockRange }
+  | { id: string; type: 'scene'; scene: SceneName }
+  | { id: string; type: 'video'; url: string }
+
 /** The look the planner wears: 'clean' is the paper design, 'modern' the dark-first tonal one. */
 export type Look = 'clean' | 'modern'
 
@@ -221,6 +233,8 @@ export interface Settings {
   coverPos?: number
   /** True → no cover banner at all (the image, if any, is kept for later). */
   coverHidden?: boolean
+  /** Charts, 3D scenes and videos the week's cover slides on to. */
+  coverSlides?: CoverSlide[]
   calendar?: CalendarConfig
   /** Anthropic API key for screenshot imports; stored locally only. */
   anthropicKey?: string
